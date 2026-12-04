@@ -1,58 +1,7 @@
 <script setup>
-import { useTemplateRef, onMounted, onUnmounted } from "vue";
+import { useTemplateRef } from "vue";
 
-const parallaxRef = useTemplateRef("parallaxRef");
 const arrowRef = useTemplateRef("arrowRef");
-
-let frameId = 0;
-
-function updateParallax() {
-  frameId = 0;
-
-  if (!parallaxRef.value) {
-    return;
-  }
-
-  const heroRect = parallaxRef.value.getBoundingClientRect();
-  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-  if (heroRect.bottom <= 0 || heroRect.top >= viewportHeight) {
-    return;
-  }
-
-  const maxOffset = heroRect.height * 0.12;
-  const scrolledThroughHero = Math.min(heroRect.height, Math.max(0, -heroRect.top));
-  const offset = Math.min(maxOffset, scrolledThroughHero * 0.25);
-
-  parallaxRef.value.style.setProperty("--parallax-y", `${offset}px`);
-}
-
-function requestParallaxUpdate() {
-  if (frameId) {
-    return;
-  }
-
-  frameId = requestAnimationFrame(updateParallax);
-}
-
-onMounted(() => {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  updateParallax();
-  window.addEventListener("scroll", requestParallaxUpdate, { passive: true });
-  window.addEventListener("resize", requestParallaxUpdate, { passive: true });
-});
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", requestParallaxUpdate);
-  window.removeEventListener("resize", requestParallaxUpdate);
-
-  if (frameId) {
-    cancelAnimationFrame(frameId);
-  }
-});
 
 function onArrowClick() {
   window.scrollBy({
@@ -70,7 +19,7 @@ function onArrowClick() {
 </script>
 
 <template>
-  <div class="parallax" ref="parallaxRef">
+  <div class="parallax">
     <div class="parallax__background" aria-hidden="true"></div>
 
     <div class="parallax__content">
@@ -97,8 +46,6 @@ function onArrowClick() {
 
 <style lang="scss" scoped>
 .parallax {
-  --parallax-y: 0px;
-
   position: relative;
   width: 100%;
   height: 100dvh;
@@ -107,21 +54,12 @@ function onArrowClick() {
   &__background {
     position: absolute;
     inset: 0;
-    overflow: hidden;
     z-index: 0;
     pointer-events: none;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: url("../assets/hero/ATS_6029.JPG");
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      transform: translate3d(0, var(--parallax-y), 0) scale(1.24);
-      transform-origin: center;
-    }
+    background-image: url("../assets/hero/ATS_6029.JPG");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
   }
 
   &__content {
