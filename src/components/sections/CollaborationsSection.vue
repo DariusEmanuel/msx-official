@@ -17,7 +17,11 @@ let offsetPx = 0; // how far we've translated (to the left)
 let contentWidth = 0; // width of one full set of items
 
 let dragStartX = 0;
+let dragStartY = 0;
 let dragStartOffset = 0;
+let dragPointerId: number | null = null;
+let dragAxis: "undecided" | "x" | "y" = "undecided";
+const DRAG_AXIS_THRESHOLD = 8;
 
 const prefersReducedMotion =
   typeof window !== "undefined" &&
@@ -75,21 +79,62 @@ function updateRunningState() {
   else stop();
 }
 
+function resetDrag(pointerId?: number) {
+  const el = trackRef.value;
+  if (el && pointerId != null) {
+    try {
+      el.releasePointerCapture?.(pointerId);
+    } catch {
+      /* already released */
+    }
+  }
+  isDragging.value = false;
+  dragPointerId = null;
+  dragAxis = "undecided";
+}
+
 function onPointerDown(e: PointerEvent) {
   // Only primary button for mouse.
   if (e.pointerType === "mouse" && e.button !== 0) return;
   const el = trackRef.value;
   if (!el) return;
 
-  isDragging.value = true;
   dragStartX = e.clientX;
+  dragStartY = e.clientY;
   dragStartOffset = offsetPx;
-  el.setPointerCapture?.(e.pointerId);
+  dragPointerId = e.pointerId;
+  dragAxis = "undecided";
+
+  // Mouse can capture immediately. Touch must wait for axis lock so a
+  // vertical swipe over the marquee still scrolls the page.
+  if (e.pointerType === "mouse") {
+    isDragging.value = true;
+    el.setPointerCapture?.(e.pointerId);
+  }
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (!isDragging.value) return;
+  if (dragPointerId !== e.pointerId) return;
+
   const dx = e.clientX - dragStartX;
+  const dy = e.clientY - dragStartY;
+
+  if (dragAxis === "undecided") {
+    if (Math.abs(dx) < DRAG_AXIS_THRESHOLD && Math.abs(dy) < DRAG_AXIS_THRESHOLD) {
+      return;
+    }
+    dragAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (dragAxis === "y") {
+      // Vertical intent: let the page scroll. Do not capture the pointer.
+      dragPointerId = null;
+      return;
+    }
+    isDragging.value = true;
+    trackRef.value?.setPointerCapture?.(e.pointerId);
+  }
+
+  if (dragAxis !== "x") return;
+
   offsetPx = dragStartOffset - dx;
 
   // Wrap while dragging.
@@ -99,10 +144,8 @@ function onPointerMove(e: PointerEvent) {
 }
 
 function onPointerUp(e: PointerEvent) {
-  const el = trackRef.value;
-  if (!el) return;
-  isDragging.value = false;
-  el.releasePointerCapture?.(e.pointerId);
+  if (dragPointerId !== e.pointerId && !isDragging.value) return;
+  resetDrag(e.pointerId);
 }
 
 function onResize() {

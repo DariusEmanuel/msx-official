@@ -96,11 +96,12 @@ $primary-color: #fd6b21; // Orange
   position: relative;
   isolation: isolate;
   width: 100%;
-  /* iOS address-bar + 100vh causes jumpy/strange scrolling; svh behaves better on mobile */
+  /* Use svh for both height and min-height. min-height: 100vh undoes the
+     iOS address-bar fix and leaves a dead scroll region at the top of the page. */
+  height: 100vh;
   height: 100svh;
-  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
-  /* Ensure vertical scroll gestures are not blocked/captured on mobile */
   touch-action: pan-y;
 
   &__background {

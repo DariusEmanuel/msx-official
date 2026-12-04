@@ -39,8 +39,12 @@
 }
 
 html {
+  /* Keep the viewport as the only vertical scroller.
+     overflow-x on <html> computes overflow-y to auto and creates a nested
+     scrollport that iOS Safari frequently locks / deadens. */
   scroll-behavior: smooth;
   background: var(--color-background);
+  overscroll-behavior-x: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -86,6 +90,9 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Clip sideways overflow on body only — same pattern as LATENT.
+     Do not also set this on html; that combination is a known iOS scroll lock. */
+  overflow-x: hidden;
 }
 
 #app {
@@ -107,12 +114,6 @@ main {
     padding-left: 32px;
     padding-right: 32px;
   }
-}
-
-/* Prevent accidental horizontal overflow (common cause of "weird" mobile scrolling) */
-html,
-body {
-  overflow-x: hidden;
 }
 
 @font-face {
