@@ -48,8 +48,14 @@ function onArrowClick() {
 .parallax {
   position: relative;
   width: 100%;
-  height: 100dvh;
-  min-height: 100dvh;
+  /* svh is stable while the iOS URL bar shows/hides. dvh resizes the hero
+     on every scroll, which recrops background-size: cover (looks like zoom)
+     and fights reverse-direction drags. */
+  height: 100vh;
+  height: 100svh;
+  min-height: 100svh;
+  max-height: 100svh;
+  touch-action: manipulation;
 
   &__background {
     position: absolute;
@@ -60,6 +66,7 @@ function onArrowClick() {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    background-attachment: scroll;
   }
 
   &__content {
