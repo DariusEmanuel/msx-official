@@ -8,10 +8,6 @@ import { createPinia } from "pinia";
 import Vueform from "@vueform/vueform";
 import vueformTheme from "@vueform/vueform/themes/vueform";
 import en from "@vueform/vueform/locales/en";
-// import function to register Swiper custom elements
-import { register } from "swiper/element/bundle";
-// register Swiper custom elements
-register();
 import App from "./App.vue";
 import router from "./router";
 
