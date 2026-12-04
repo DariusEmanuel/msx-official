@@ -43,7 +43,9 @@ const onSlideChange = (e: any) => {};
     nested="true"
     threshold="12"
     touch-angle="20"
+    touch-release-on-edges="true"
     touch-start-prevent-default="false"
+    touch-move-stop-propagation="false"
     @swiperprogress="onProgress"
     @swiperslidechange="onSlideChange"
   >
@@ -57,7 +59,9 @@ const onSlideChange = (e: any) => {};
 swiper-container {
   width: 100%;
   height: 100%;
-  /* Let vertical scroll win on mobile when the gesture starts on the carousel */
+  overflow: hidden;
+  /* pan-y lets the browser own vertical scrolling; overflow hidden keeps
+     off-screen slides from creating a horizontal gesture target. */
   touch-action: pan-y;
   cursor: grab;
   user-select: none;

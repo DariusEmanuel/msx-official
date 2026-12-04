@@ -39,12 +39,16 @@
 }
 
 html {
-  /* Keep the viewport as the only vertical scroller.
-     overflow-x on <html> computes overflow-y to auto and creates a nested
-     scrollport that iOS Safari frequently locks / deadens. */
-  scroll-behavior: smooth;
+  /* Native scrolling on touch. CSS smooth-scroll on the root makes the first
+     reverse-direction gesture cancel leftover interpolation instead of moving. */
+  scroll-behavior: auto;
   background: var(--color-background);
-  overscroll-behavior-x: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -90,9 +94,9 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Clip sideways overflow on body only — same pattern as LATENT.
-     Do not also set this on html; that combination is a known iOS scroll lock. */
-  overflow-x: hidden;
+  /* clip (not hidden): hidden forces overflow-y to auto and creates a second
+     scrollport. The first reverse swipe then only cancels that port's momentum. */
+  overflow-x: clip;
 }
 
 #app {

@@ -101,8 +101,9 @@ $primary-color: #fd6b21; // Orange
   height: 100vh;
   height: 100svh;
   min-height: 100svh;
-  overflow: hidden;
-  touch-action: pan-y;
+  /* Do not clip or set touch-action on this full-viewport node.
+     overflow:hidden + pan-y here eats the first reverse swipe (scroll down,
+     then immediately up). Clip the image layer instead. */
 
   &__background {
     position: absolute;
@@ -121,7 +122,6 @@ $primary-color: #fd6b21; // Orange
       background-repeat: no-repeat;
       transform: translate3d(0, var(--parallax-y), 0) scale(1.24);
       transform-origin: center;
-      will-change: transform;
     }
   }
 
@@ -137,7 +137,12 @@ $primary-color: #fd6b21; // Orange
     align-items: center;
     justify-content: center;
     z-index: 1;
-    touch-action: pan-y;
+    pointer-events: none;
+
+    a,
+    img {
+      pointer-events: auto;
+    }
   }
 
   &__logo {
