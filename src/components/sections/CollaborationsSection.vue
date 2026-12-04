@@ -94,8 +94,10 @@ function resetDrag(pointerId?: number) {
 }
 
 function onPointerDown(e: PointerEvent) {
-  // Only primary button for mouse.
-  if (e.pointerType === "mouse" && e.button !== 0) return;
+  // Touch/pen must not capture — a reverse-direction drag on the marquee
+  // would otherwise eat the page scroll. Drag-to-scrub is mouse only.
+  if (e.pointerType !== "mouse") return;
+  if (e.button !== 0) return;
   const el = trackRef.value;
   if (!el) return;
 
@@ -278,7 +280,6 @@ onUnmounted(() => {
   &__marquee {
     width: 100%;
     overflow: hidden;
-    touch-action: pan-y;
     cursor: grab;
     user-select: none;
   }

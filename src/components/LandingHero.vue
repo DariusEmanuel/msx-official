@@ -76,7 +76,12 @@ function onArrowClick(e) {
     <div class="parallax__background"></div>
 
     <div class="parallax__content">
-      <img class="parallax__logo" src="../assets/msx-logo.png" />
+      <img
+        class="parallax__logo"
+        src="../assets/msx-logo.png"
+        alt=""
+        draggable="false"
+      />
       <h1 class="parallax__title">Matei Sax Official</h1>
 
       <div ref="arrowRef" class="parallax__arrow arrow parallax__arrow--bounce">

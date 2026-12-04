@@ -5,6 +5,7 @@
         class="header__logo-image"
         src="../assets/msx-logo.png"
         alt="Matei Sax Logo"
+        draggable="false"
       />
     </a>
     <nav class="header__nav">

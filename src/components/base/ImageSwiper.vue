@@ -40,12 +40,7 @@ const onSlideChange = (e: any) => {};
     autoplay-delay="2500"
     rewind="true"
     autoplay-disable-on-interaction="false"
-    nested="true"
-    threshold="12"
-    touch-angle="20"
-    touch-release-on-edges="true"
     touch-start-prevent-default="false"
-    touch-move-stop-propagation="false"
     @swiperprogress="onProgress"
     @swiperslidechange="onSlideChange"
   >
@@ -60,8 +55,7 @@ swiper-container {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  /* pan-y lets the browser own vertical scrolling; overflow hidden keeps
-     off-screen slides from creating a horizontal gesture target. */
+  /* Browser keeps vertical page scroll; Swiper JS handles horizontal drag. */
   touch-action: pan-y;
   cursor: grab;
   user-select: none;

@@ -39,22 +39,7 @@
 }
 
 html {
-  /* Native scrolling on touch. CSS smooth-scroll on the root makes the first
-     reverse-direction gesture cancel leftover interpolation instead of moving. */
-  scroll-behavior: auto;
   background: var(--color-background);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -94,9 +79,15 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* clip (not hidden): hidden forces overflow-y to auto and creates a second
-     scrollport. The first reverse swipe then only cancels that port's momentum. */
-  overflow-x: clip;
+}
+
+img,
+a {
+  -webkit-user-drag: none;
+}
+
+img {
+  -webkit-touch-callout: none;
 }
 
 #app {
