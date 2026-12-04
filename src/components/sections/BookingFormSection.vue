@@ -1,30 +1,38 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { reactive, ref } from "vue";
 import HeadlineForSection from "@/components/base/HeadlineForSection.vue";
 
 const submitted = ref(false);
 const submitting = ref(false);
 const submitError = ref<string | null>(null);
 
-async function onSubmit(form$: any) {
+const form = reactive({
+  name: "",
+  email: "",
+  phone: "+40",
+  event_date: "",
+  location: "",
+  event_type: "",
+  message: "",
+});
+
+async function onSubmit() {
   submitted.value = false;
   submitError.value = null;
   submitting.value = true;
 
   try {
-    const data = form$?.data ? form$.data : {};
-
     const res = await fetch("/api/send-inquiry", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        event_date: data.event_date,
-        location: data.location,
-        event_type: data.event_type,
-        message: data.message,
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        event_date: form.event_date,
+        location: form.location,
+        event_type: form.event_type,
+        message: form.message,
       }),
     });
 
@@ -34,8 +42,14 @@ async function onSubmit(form$: any) {
     }
 
     submitted.value = true;
-    form$?.reset?.();
-  } catch (e: any) {
+    form.name = "";
+    form.email = "";
+    form.phone = "+40";
+    form.event_date = "";
+    form.location = "";
+    form.event_type = "";
+    form.message = "";
+  } catch {
     submitError.value =
       "Your request cannot be processed right now. Please email events@mateisax.com";
   } finally {
@@ -45,7 +59,7 @@ async function onSubmit(form$: any) {
 </script>
 
 <template>
-  <section class="booking dark">
+  <section class="booking">
     <HeadlineForSection
       title="Booking"
       before-text="Matei Sax"
@@ -58,87 +72,106 @@ async function onSubmit(form$: any) {
       Send a booking inquiry and we’ll get back to you as soon as possible.
     </HeadlineForSection>
 
-    <div class="booking__form">
-      <Vueform size="md" :display-errors="false" @submit="onSubmit">
-        <TextElement
+    <form class="booking__form" @submit.prevent="onSubmit">
+      <label class="booking__field">
+        <span class="booking__label">Name</span>
+        <input
+          v-model="form.name"
           name="name"
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="name"
           placeholder="Name"
-          field-name="Name"
-          :rules="['required', 'max:255']"
         />
+      </label>
 
-        <TextElement
+      <label class="booking__field">
+        <span class="booking__label">Email</span>
+        <input
+          v-model="form.email"
           name="email"
-          input-type="email"
+          type="email"
+          required
+          maxlength="255"
+          autocomplete="email"
           placeholder="Email"
-          field-name="Email"
-          :rules="['required', 'email', 'max:255']"
         />
+      </label>
 
-        <PhoneElement
+      <label class="booking__field">
+        <span class="booking__label">Phone number</span>
+        <input
+          v-model="form.phone"
           name="phone"
+          type="tel"
+          required
+          autocomplete="tel"
+          inputmode="tel"
           placeholder="Phone number"
-          field-name="Phone number"
-          default="+40"
-          :rules="['required']"
-          :allow-incomplete="true"
-          :unmask="true"
         />
+      </label>
 
-        <DateElement
+      <label class="booking__field">
+        <span class="booking__label">Event date</span>
+        <input
+          v-model="form.event_date"
           name="event_date"
-          placeholder="Event date"
-          field-name="Event date"
-          :rules="['required']"
-          display-format="MMMM Do, YYYY"
+          type="date"
+          required
         />
+      </label>
 
-        <TextElement
+      <label class="booking__field">
+        <span class="booking__label">Country, City, Location</span>
+        <input
+          v-model="form.location"
           name="location"
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="address-level2"
           placeholder="Country, City, Location"
-          field-name="Country, City, Location"
-          :rules="['required', 'max:255']"
         />
+      </label>
 
-        <TextElement
+      <label class="booking__field">
+        <span class="booking__label">Type of event</span>
+        <input
+          v-model="form.event_type"
           name="event_type"
+          type="text"
+          required
+          maxlength="255"
           placeholder="Type of event"
-          field-name="Type of event"
-          :rules="['required', 'max:255']"
-          description="Examples: Festival, Beach Club, Wedding, Corporate event, Private party, Night Club ..."
         />
+        <span class="booking__hint">
+          Examples: Festival, Beach Club, Wedding, Corporate event, Private party, Night Club ...
+        </span>
+      </label>
 
-        <TextareaElement
+      <label class="booking__field">
+        <span class="booking__label">Message (optional)</span>
+        <textarea
+          v-model="form.message"
           name="message"
+          maxlength="2000"
+          rows="4"
           placeholder="Message (optional)"
-          field-name="Message"
-          :rules="['max:2000']"
         />
+      </label>
 
-        <ButtonElement
-          name="send"
-          :submits="true"
-          button-label="Send inquiry"
-          :full="true"
-          size="lg"
-          :disabled="submitting"
-        />
+      <button class="booking__submit" type="submit" :disabled="submitting">
+        {{ submitting ? "Sending…" : "Send inquiry" }}
+      </button>
 
-        <StaticElement
-          v-if="submitted"
-          name="success"
-          tag="p"
-          content="Thanks! Your inquiry was sent. We’ll get back to you shortly."
-        />
-
-        <StaticElement
-          v-if="submitError"
-          name="error"
-          tag="p"
-          :content="submitError"
-        />
-      </Vueform>
-    </div>
+      <p v-if="submitted" class="booking__status">
+        Thanks! Your inquiry was sent. We’ll get back to you shortly.
+      </p>
+      <p v-if="submitError" class="booking__status booking__status--error">
+        {{ submitError }}
+      </p>
+    </form>
   </section>
 </template>
 
@@ -151,6 +184,78 @@ async function onSubmit(form$: any) {
   max-width: 720px;
   margin: 0 auto;
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.booking__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.booking__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.booking__hint {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.booking__form input,
+.booking__form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  background: #181818;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.booking__form textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.booking__form input:focus,
+.booking__form textarea:focus {
+  outline: 2px solid rgba(140, 140, 140, 0.35);
+  outline-offset: 1px;
+}
+
+.booking__submit {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  background: #3a3a3a;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.booking__submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.booking__status {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.booking__status--error {
+  color: #ffb4b4;
 }
 </style>
-
