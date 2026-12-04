@@ -43,7 +43,7 @@ let mouseStartX = 0;
 let mouseStartScroll = 0;
 
 function updateSlidesPerView() {
-  const bps = props.breakpoints ?? defaultBreakpoints;
+  const bps: SwiperBreakpoints = props.breakpoints ?? defaultBreakpoints;
   let next = 1;
   for (const width of Object.keys(bps)
     .map(Number)
